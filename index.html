@@ -268,10 +268,37 @@
 
         // Initialize the app
         document.addEventListener('DOMContentLoaded', function() {
+            loadData();
             setupTabListeners();
             setupInputListener();
             renderChecklist();
         });
+
+        // Save data to localStorage
+        function saveData() {
+            try {
+                localStorage.setItem('checklistManager', JSON.stringify({
+                    lists: lists,
+                    itemIdCounter: itemIdCounter
+                }));
+            } catch (e) {
+                console.warn('Could not save data to localStorage:', e);
+            }
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            try {
+                const saved = localStorage.getItem('checklistManager');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    Object.assign(lists, data.lists);
+                    itemIdCounter = data.itemIdCounter || 0;
+                }
+            } catch (e) {
+                console.warn('Could not load data from localStorage:', e);
+            }
+        }
 
         function setupTabListeners() {
             const tabs = document.querySelectorAll('.tab');
@@ -319,6 +346,7 @@
             lists[currentTab].push(item);
             clearInput();
             renderChecklist();
+            saveData();
         }
 
         function clearInput() {
@@ -330,6 +358,7 @@
             if (item) {
                 item.completed = !item.completed;
                 renderChecklist();
+                saveData();
             }
         }
 
@@ -338,6 +367,7 @@
             if (index > -1) {
                 lists[currentTab].splice(index, 1);
                 renderChecklist();
+                saveData();
             }
         }
 
