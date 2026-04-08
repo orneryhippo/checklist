@@ -385,7 +385,17 @@
             checklist.style.display = 'block';
             emptyState.style.display = 'none';
 
-            checklist.innerHTML = items.map(item => `
+            // Sort items: unchecked first, then checked, each group alphabetically
+            const sortedItems = [...items].sort((a, b) => {
+                // First, sort by completion status (unchecked before checked)
+                if (a.completed !== b.completed) {
+                    return a.completed ? 1 : -1;
+                }
+                // Then sort alphabetically (case-insensitive)
+                return a.text.toLowerCase().localeCompare(b.text.toLowerCase());
+            });
+
+            checklist.innerHTML = sortedItems.map(item => `
                 <li class="checklist-item ${item.completed ? 'completed' : ''}">
                     <input 
                         type="checkbox" 
